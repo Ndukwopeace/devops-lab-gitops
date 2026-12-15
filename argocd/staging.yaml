@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: devops-lab-staging
+  namespace: argocd
+
+spec:
+  project: default
+
+  # Where ArgoCD reads our configuration
+  source:
+    repoURL: https://github.com/Ndukwopeace/devops-lab-gitops.git
+    targetRevision: main
+    path: overlays/staging
+
+  # Where ArgoCD deploys our application
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+
+  # Automatically synchronize with Git
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true
