@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-api
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: node-api
+
+  template:
+    metadata:
+      labels:
+        app: node-api
+
+    spec:
+      containers:
+        - name: node-api
+          image: ghcr.io/ndukwopeace/devops-lab/node-api
+
+          ports:
+            - containerPort: 4000
+
+          # Connect to PostgreSQL
+          env:
+            - name: DB_HOST
+              value: postgres
+
+            - name: DB_PORT
+              value: "5432"
+
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: db-credentials
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 4000
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-api
+
+spec:
+  selector:
+    app: node-api
+
+  ports:
+    - port: 4000
+      targetPort: 4000
+
+  type: ClusterIP
